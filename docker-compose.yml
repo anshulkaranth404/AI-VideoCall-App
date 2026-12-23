@@ -1,0 +1,66 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ai-vidcall-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: ${PORT:-3001}
+      ANNOUNCED_IP: ${ANNOUNCED_IP:-auto}
+      ICE_SERVERS: ${ICE_SERVERS:-[]}
+      MEDIASOUP_LISTEN_IP: 0.0.0.0
+      MEDIASOUP_MIN_PORT: ${MEDIASOUP_MIN_PORT:-40000}
+      MEDIASOUP_MAX_PORT: ${MEDIASOUP_MAX_PORT:-40100}
+      MEDIASOUP_WORKERS: ${MEDIASOUP_WORKERS:-2}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-live}
+      GEMINI_TEXT_MODEL: ${GEMINI_TEXT_MODEL:-gemini-4-hydrogen}
+      GEMINI_LANGUAGE_CODE: ${GEMINI_LANGUAGE_CODE:-en-IN}
+      MCP_MODULES_DIR: ${MCP_MODULES_DIR:-./mcp-servers}
+      MCP_CONFIG_PATH: ${MCP_CONFIG_PATH:-}
+      MCP_CONNECT_TIMEOUT_MS: ${MCP_CONNECT_TIMEOUT_MS:-8000}
+      MCP_ENABLED_SERVERS: ${MCP_ENABLED_SERVERS:-}
+      MCP_DISABLED_SERVERS: ${MCP_DISABLED_SERVERS:-}
+      AI_TOOL_TIMEOUT_MS: ${AI_TOOL_TIMEOUT_MS:-15000}
+      AI_THINKING_TIMEOUT_MS: ${AI_THINKING_TIMEOUT_MS:-30000}
+      SESSION_DATA_DIR: ${SESSION_DATA_DIR:-./data/sessions}
+      USER_DATA_DIR: ${USER_DATA_DIR:-./data/users}
+      TEAM_DATA_DIR: ${TEAM_DATA_DIR:-./data/teams}
+      TOOL_CONFIG_DATA_DIR: ${TOOL_CONFIG_DATA_DIR:-./data/tool-configs}
+      AGENT_DATA_DIR: ${AGENT_DATA_DIR:-./data/agents}
+      AUTH_SESSION_DATA_DIR: ${AUTH_SESSION_DATA_DIR:-./data/auth-sessions}
+      AUTH_ENABLED: ${AUTH_ENABLED:-true}
+      SESSION_SECRET: ${SESSION_SECRET}
+      ALLOW_GUEST_JOIN: ${ALLOW_GUEST_JOIN:-false}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      ADMIN_DEFAULT_PASSWORD: ${ADMIN_DEFAULT_PASSWORD:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_PRETTY: ${LOG_PRETTY:-false}
+    volumes:
+      - ./backend/mcp-servers:/app/mcp-servers:ro
+      - ./backend/data:/app/data
+    ports:
+      - "40000-40100:40000-40100/udp"
+      - "40000-40100:40000-40100/tcp"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ai-vidcall-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${HTTP_PORT:-80}:80"

@@ -221,6 +221,7 @@ export class SignalingServer {
 
     this.app = Fastify({
       loggerInstance: httpLogger as FastifyBaseLogger,
+      trustProxy: true,
     });
     const corsOrigin = deps.config.CORS_ORIGIN === '*' ? true : deps.config.CORS_ORIGIN.split(',');
     this.io = new SocketIOServer(this.app.server, {
