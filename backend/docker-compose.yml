@@ -1,0 +1,35 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-vidcall-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: ${PORT:-3001}
+      ANNOUNCED_IP: ${ANNOUNCED_IP:-127.0.0.1}
+      MEDIASOUP_LISTEN_IP: 0.0.0.0
+      MEDIASOUP_MIN_PORT: ${MEDIASOUP_MIN_PORT:-40000}
+      MEDIASOUP_MAX_PORT: ${MEDIASOUP_MAX_PORT:-40100}
+      MEDIASOUP_WORKERS: ${MEDIASOUP_WORKERS:-2}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-live}
+      GEMINI_TEXT_MODEL: ${GEMINI_TEXT_MODEL:-gemini-4-hydrogen}
+      MCP_MODULES_DIR: ${MCP_MODULES_DIR:-./mcp-servers}
+      MCP_CONFIG_PATH: ${MCP_CONFIG_PATH:-}
+      MCP_CONNECT_TIMEOUT_MS: ${MCP_CONNECT_TIMEOUT_MS:-8000}
+      MCP_ENABLED_SERVERS: ${MCP_ENABLED_SERVERS:-}
+      MCP_DISABLED_SERVERS: ${MCP_DISABLED_SERVERS:-}
+      AI_TOOL_TIMEOUT_MS: ${AI_TOOL_TIMEOUT_MS:-15000}
+      SESSION_DATA_DIR: ${SESSION_DATA_DIR:-./data/sessions}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_PRETTY: ${LOG_PRETTY:-false}
+    volumes:
+      - ./mcp-servers:/app/mcp-servers:ro
+      - ./data:/app/data
+    ports:
+      - "3001:3001"
+      - "40000-40100:40000-40100/udp"
+      - "40000-40100:40000-40100/tcp"

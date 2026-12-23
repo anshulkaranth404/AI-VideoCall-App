@@ -1,0 +1,9 @@
+{
+  "id": "it_incidents",
+  "name": "IT Incident Knowledge Base",
+  "enabled": true,
+  "transport": "stdio",
+  "command": "node",
+  "args": ["./server.mjs"],
+  "instructionsHint": "You have access to an IT Incident knowledge base via MCP tools. When IT incidents, outages, alerts, latency spikes, or past resolutions are discussed, search or list past incidents to share relevant root causes and fixes, and call get_incident to retrieve full details for a specific incident ID. These tools return pure data only—narrate the ticket and incident details aloud by default, and ONLY chain a follow-up call to generate_card if the user explicitly asks to create or display a card or artifact in the Workspace."
+}
